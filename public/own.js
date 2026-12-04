@@ -71,23 +71,31 @@ function getLowest(arr, val, startindex) {
 
 //returnerar en array med "pekare" ordningen i arr
 function orderArray(arr) {
-    var orderArr = [];
-    var low = getLowest(arr, 0, 0);
-    while (low !== -1) {
-        orderArr.push(low);
-        var low2 = getLowest(arr, parseInt(arr[low].order), low + 1);
-        if (low2 !== -1 && parseInt(arr[low].order) === parseInt(arr[low2].order)) {
-            orderArr.push(low2);
-        }
-        low = getLowest(arr, parseInt(arr[low].order) + 1, 0);
-    }
-    //lägg alla items som inte har order satt till nummer sist.
+    var indices = [];
     for (var r = 0; r < arr.length; r++) {
-        if (arr[r].order === undefined || arr[r].order.length === 0 ) {
-            orderArr.push(r);
-        }
+        indices.push(r);
     }
-    return orderArr;
+
+    indices.sort(function (a, b) {
+        var aValue = arr[a].order;
+        var bValue = arr[b].order;
+        var aHasOrder = aValue !== undefined && aValue !== null && String(aValue).trim() !== "";
+        var bHasOrder = bValue !== undefined && bValue !== null && String(bValue).trim() !== "";
+
+        if (!aHasOrder && bHasOrder) return 1;
+        if (aHasOrder && !bHasOrder) return -1;
+        if (!aHasOrder && !bHasOrder) return a - b;
+
+        var aOrder = parseInt(aValue, 10);
+        var bOrder = parseInt(bValue, 10);
+        if (isNaN(aOrder) && isNaN(bOrder)) return 0;
+        if (isNaN(aOrder)) return 1;
+        if (isNaN(bOrder)) return -1;
+        if (aOrder !== bOrder) return aOrder - bOrder;
+        return a - b;
+    });
+
+    return indices;
 }
 
 function htmlEncode(value){

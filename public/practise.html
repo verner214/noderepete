@@ -14,11 +14,39 @@
     .comments  {color: red;}
     .index {font-size: 1.5em}
     img {display: block;}
+    .practise-header {
+        display: flex;
+        align-items: center;
+        flex-wrap: nowrap;
+        gap: 0.25em;
+        width: 100%;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+    .practise-header input[type="text"] {
+        width: 12em;
+        min-width: 6em;
+    }
+    #txt_tid {
+        width: 4ch;
+        min-width: 4ch;
+        max-width: 4ch;
+    }
+    #ul_debug {
+        margin: 0;
+        padding: 0;
+    }
+    @media only screen and (max-width: 640px) {
+        .practise-header input[type="text"] {
+            width: 50vw;
+            max-width: 12em;
+        }
+    }
 </style>
 
 </head>
 <body>
-<div style="width: 100%">
+<div class="practise-header">
     <a href="index.html">index.html </a><span id="lbl_cnt">initial</span><span id="lbl_max"> max</span>
     <ul id="ul_debug"></ul>
     
@@ -28,6 +56,8 @@
     <input type="button" value="editera" onclick="edit();"/>
     <input type="button" value="förra" onclick="prev();"/>
     <input type="button" value="nästa" onclick="next();"/>
+    <input id="txt_tid" type="number" min="0" step="1" value="20" aria-label="Paus i sekunder" />
+    <input id="btn_tid" type="button" value="kör" onclick="nextAfterDelay();" />
     <span id="lbl_order"></span>
 </div>
 <table>
@@ -48,10 +78,17 @@
     <script src="jquery-1.11.2.js"></script>
     <script src="own.js"></script>
     <script type="text/javascript">
+        var prat365 = [
+            ["nästa", "next"],
+            ["förra", "prev"],
+            ["börja om", "getList"],
+        ];
         var global_data = [];
         var orderArr = [];
         var global_current = -1;
         var global_q = false;
+        var nextTimer = null;
+
         var edit = function () {
             window.open("edit.html?RowKey=" + global_data[orderArr[global_current]].RowKey + "&PartitionKey=" + 
               global_data[orderArr[global_current]].PartitionKey);
@@ -63,22 +100,34 @@
         }
         var next = function () {
             if (global_q === false) {
-                global_current++;
-                if (global_current >= global_data.length) {
-                    global_current = -1;
-                    return;//to avoid infinite loop when all items have hide == 'on'
+                var nextIndex = global_current + 1;
+
+                while (nextIndex < orderArr.length) {
+                    var item = global_data[orderArr[nextIndex]];
+                    if (!item.hide || item.hide !== "on") {
+                        break;
+                    }
+                    nextIndex++;
                 }
-                if (global_data[orderArr[global_current]].hide && global_data[orderArr[global_current]].hide === "on") {
-                    next();
+
+                if (nextIndex >= orderArr.length) {
+                    global_current = -1;
+                    global_q = false;
+                    $("#lbl_cnt").text("0");
+                    $("#divQ").text("");
+                    $("#divA").text("");
+                    $("#questionimg").hide();
+                    $("#answerimg").hide();
                     return;
                 }
-                global_q = true;                
+
+                global_current = nextIndex;
+                global_q = true;
             }
             else {
                 global_q = false;
             }
             $("#lbl_cnt").text("" + global_current);
-            //document.getElementById("lbl_cnt").innerText("" + global_current);
             showQA();
         }
         var showQA = function () {
@@ -145,7 +194,7 @@
                     orderArr = orderArray(global_data);
                     global_current = -1;
                     global_q = false;
-                    $("#lbl_max").text(" / " + (global_data.length - 1));
+                    $("#lbl_max").text(" / " + (orderArr.length - 1));
                 },
                 beforeSend: function (xhr) {
 					$("#ul_debug").html("<span>beforeSend </span>");
@@ -157,6 +206,27 @@
                 }
             });
         };
+        var nextAfterDelay = function () {
+            var button = document.getElementById("btn_tid");
+
+            if (nextTimer !== null) {
+                window.clearInterval(nextTimer);
+                nextTimer = null;
+                button.value = "kör";
+                return;
+            }
+
+            var seconds = parseFloat(document.getElementById("txt_tid").value);
+            if (isNaN(seconds) || seconds < 0) {
+                seconds = 20;
+                document.getElementById("txt_tid").value = 20;
+            }
+
+            nextTimer = window.setInterval(function () {
+                document.querySelector('input[value="nästa"]').click();
+            }, seconds * 1000);
+            button.value = "stoppa";
+        }
     </script>
 </body>
 </html>

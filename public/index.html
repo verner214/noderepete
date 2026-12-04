@@ -37,6 +37,11 @@ ul li {
     <script src="jquery-1.11.2.js"></script>
     <script src="own.js"></script>
     <script type="text/javascript">
+        var prat365 = [
+            ["lista", "listArea"],
+            ["visa bilder", "showIMG"],
+            ["visa JSON", "showJSON"]
+        ];
         $(document).ready(function () {
             $("#ul_debug").append("<span>ready </span>");
             var area1 = getParameterByName("area1");
@@ -64,7 +69,7 @@ ul li {
                     }
                     arr.sort();
                     for (var r = 0; r < arr.length; r++) {
-                        $("#ulJSON").append("<li><a href='list.html?area1=" + area1 + "&area2=" + arr[r] + "'>" + 
+                        $("#ulJSON").append("<li><span data-prat='" + r + "'>" + r + " </span><a href='list.html?area1=" + area1 + "&area2=" + arr[r] + "'>" + 
                             arr[r] + "-" + dic[arr[r]].cnt + "</a>" +
                             "<span style='color: red'>" + (dic[arr[r]].cntCmnt > 0 ? dic[arr[r]].cntCmnt : "") + "</span>" +
                             " <a href='practise.html?area1=" + area1 + "&area2=" + arr[r] + "'>practise</a>" + 
@@ -146,6 +151,8 @@ ul li {
             });
         }
     </script>
+    
+    <!-- Röststyrningen är tillfälligt avstängd. Koden finns kvar i js/prat.js. -->
     
     <p style="margin-top: 100px"><a href="/sas">Generate new shared signature för storage account och table tblrepete</a></p>
 </body>
